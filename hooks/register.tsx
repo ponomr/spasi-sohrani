@@ -78,10 +78,12 @@ export const register: Register = (on, options) => {
     // The session survey also lives in this band: draw it under the icons.
     const survey = e.props.hasSurvey ? await next(e) : null
 
-    const { Box } = $.ui.resolve(e)
+    let Box
     let leaves
     if (e.surface === 'terminal') {
-      const { Image } = $.ui.resolve(e)
+      const ui = $.ui.resolve(e)
+      Box = ui.Box
+      const { Image } = ui
       const rows = Math.min(TERMINAL_ROWS, Math.max(1, e.props.maxRows))
       leaves = icons.map(icon => (
         <Image
@@ -93,7 +95,9 @@ export const register: Register = (on, options) => {
         />
       ))
     } else {
-      const { Svg } = $.ui.resolve(e)
+      const ui = $.ui.resolve(e)
+      Box = ui.Box
+      const { Svg } = ui
       const sources = await Promise.all(
         icons.map(async icon => {
           const path = `${directory}/jpg/${icon.name}.jpg`
