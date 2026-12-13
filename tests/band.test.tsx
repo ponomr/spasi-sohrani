@@ -4,6 +4,7 @@ const BAND = {
   component: 'AbovePrompt',
   props: {
     hasSurvey: false,
+    isCollapsed: false,
     isWorking: false,
     maxRows: 10,
     bodyColumns: 100,
@@ -11,6 +12,8 @@ const BAND = {
     view: {},
   },
 } as const
+
+const RUN = { args: '', origin: { kind: 'plugin', name: 'spasi-sohrani' }, presentation: { isFullscreen: false, columns: 100 } } as const
 
 const SETS = [
   {
@@ -58,11 +61,40 @@ test('each command toggles its seven centered icons above the prompt', async ($,
 
     expect(await alts()).toEqual([])
     for (const set of SETS) {
-      await $.command.run({ command: set.command })
+      await $.command.run({ ...RUN, command: set.command })
       expect(await alts()).toEqual(set.alts)
     }
     // The second set replaced the first; its command again hides it.
-    await $.command.run({ command: 'spasi-vibe' })
+    await $.command.run({ ...RUN, command: 'spasi-vibe' })
     expect(await alts()).toEqual([])
+  }
+})
+
+test('terminal images respect the available rows and fixed width', async $ => {
+  await $.command.run({ ...RUN, command: 'spasi-sohrani' })
+  for (const [maxRows, rows] of [[0, 1], [2, 2], [10, 5]] as const) {
+    const ui = await $.ui.mount({
+      plugin: 'spasi-sohrani', surface: 'terminal', ...BAND, props: { ...BAND.props, maxRows },
+    })
+    const icons = await ui.findAll({ type: 'Image' })
+    expect(icons[0]?.props.rows).toBe(rows)
+    expect(icons[0]?.props.columns).toBe(10)
+    await ui.unmount()
+  }
+})
+
+test('desktop remount reuses the seven JPEG sources', async ($, on) => {
+  let reads = 0
+  on('fs.read', async () => {
+    reads++
+    return { value: { base64: 'AAAA' } }
+  })
+  await $.command.run({ ...RUN, command: 'spasi-vibe' })
+  for (let i = 0; i < 2; i++) {
+    const ui = await $.ui.mount({ plugin: 'spasi-sohrani', surface: 'desktop', ...BAND })
+    const icons = await ui.findAll({ type: 'Svg' })
+    expect(icons.length).toBe(7)
+    expect(reads).toBe(7)
+    await ui.unmount()
   }
 })
