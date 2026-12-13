@@ -98,23 +98,21 @@ export const register: Register = (on, options) => {
       const ui = $.ui.resolve(e)
       Box = ui.Box
       const { Svg } = ui
-      const sources = await Promise.all(
+      leaves = await Promise.all(
         icons.map(async icon => {
           const path = `${directory}/jpg/${icon.name}.jpg`
-          const cached = svgCache.get(path)
-          if (cached) return cached
-          const { base64 } = await $.fs.read(path, { as: 'bytes' })
-          const svg =
-            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIDE} ${SIDE}">` +
-            `<image href="data:image/jpeg;base64,${base64}" width="${SIDE}" height="${SIDE}"/></svg>`
-          svgCache.set(path, svg)
+          let source = svgCache.get(path)
+          if (!source) {
+            const { base64 } = await $.fs.read(path, { as: 'bytes' })
+            source =
+              `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIDE} ${SIDE}">` +
+              `<image href="data:image/jpeg;base64,${base64}" width="${SIDE}" height="${SIDE}"/></svg>`
+            svgCache.set(path, source)
+          }
 
-          return svg
+          return <Svg key={icon.name} source={source} alt={icon.alt} width={size} height={size} />
         }),
       )
-      leaves = icons.map((icon, i) => (
-        <Svg key={icon.name} source={sources[i] ?? ''} alt={icon.alt} width={size} height={size} />
-      ))
     }
 
     return (
