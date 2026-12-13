@@ -49,15 +49,17 @@ export const register: Register = (on, options) => {
   // The engine fills in the manifest's default (90px, twice the desktop prompt box).
   const size = options.iconSize as number
 
+  const entries = Object.entries(SETS) as [SetName, (typeof SETS)[SetName]][]
+
   on('session.start', async ($, e, next) => {
-    for (const set of Object.values(SETS)) {
+    for (const [, set] of entries) {
       await $.command.register({ name: set.command, description: set.description })
     }
 
     return next(e)
   })
 
-  for (const [setName, set] of Object.entries(SETS) as [SetName, (typeof SETS)[SetName]][]) {
+  for (const [setName, set] of entries) {
     on('command.run', { command: set.command }, async $ => {
       const shown = await update($, shownSet, value => (value === setName ? null : setName))
 
