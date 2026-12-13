@@ -71,6 +71,7 @@ export const register: Register = (on, options) => {
       return next(e)
     }
     const icons = SETS[setName].icons
+    const directory = `${$.plugin.root}/assets/${setName}`
 
     // The session survey also lives in this band: draw it under the icons.
     const survey = e.props.hasSurvey ? await next(e) : null
@@ -83,7 +84,7 @@ export const register: Register = (on, options) => {
       leaves = icons.map(icon => (
         <Image
           key={icon.name}
-          source={{ file: `${$.plugin.root}/assets/${setName}/png/${icon.name}.png`, format: 'png' }}
+          source={{ file: `${directory}/png/${icon.name}.png`, format: 'png' }}
           columns={TERMINAL_COLUMNS}
           rows={rows}
           alt={icon.alt}
@@ -93,7 +94,7 @@ export const register: Register = (on, options) => {
       const { Svg } = $.ui.resolve(e)
       const sources = await Promise.all(
         icons.map(async icon => {
-          const path = `${$.plugin.root}/assets/${setName}/jpg/${icon.name}.jpg`
+          const path = `${directory}/jpg/${icon.name}.jpg`
           const cached = svgCache.get(path)
           if (cached) return cached
           const { base64 } = await $.fs.read(path, { as: 'bytes' })
